@@ -116,6 +116,10 @@ export class VentaPosDto {
   @IsOptional() @Transform(({ value }) => value || undefined) @IsUUID()
   cotizacionId?: string
 
+  // Orden de compra del cliente (opcional); debe ser del mismo cliente y estar abierta
+  @IsOptional() @Transform(({ value }) => value || undefined) @IsUUID()
+  ordenCompraId?: string
+
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DetalleVentaDto)
   detalles: DetalleVentaDto[]
 }

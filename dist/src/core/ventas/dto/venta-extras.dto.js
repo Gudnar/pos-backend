@@ -69,6 +69,12 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], DatosNotaVentaDto.prototype, "contactoClienteId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => value || null),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], DatosNotaVentaDto.prototype, "ordenCompraId", void 0);
 exports.DatosNotaVentaDto = DatosNotaVentaDto;
 class HojaRutaDto {
 }

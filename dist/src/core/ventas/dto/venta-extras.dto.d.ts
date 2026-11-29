@@ -7,6 +7,7 @@ export declare class DatosNotaVentaDto {
     nroFactura?: string;
     observaciones?: string;
     contactoClienteId?: string;
+    ordenCompraId?: string | null;
 }
 export declare class HojaRutaDto {
     empresaTransporte?: string;

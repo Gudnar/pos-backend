@@ -145,6 +145,18 @@ __decorate([
     (0, typeorm_1.Column)({ name: 'nro_factura', length: 50, nullable: true }),
     __metadata("design:type", String)
 ], Venta.prototype, "nroFactura", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'orden_compra_id', type: 'uuid', nullable: true }),
+    __metadata("design:type", Object)
+], Venta.prototype, "ordenCompraId", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'orden_compra_codigo', type: 'varchar', length: 30, nullable: true }),
+    __metadata("design:type", Object)
+], Venta.prototype, "ordenCompraCodigo", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'orden_compra_nro_cliente', type: 'varchar', length: 60, nullable: true }),
+    __metadata("design:type", Object)
+], Venta.prototype, "ordenCompraNroCliente", void 0);
 Venta = __decorate([
     (0, typeorm_1.Entity)({ name: 'venta', schema: process.env.DB_SCHEMA || 'public' }),
     __metadata("design:paramtypes", [Object])

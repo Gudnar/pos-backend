@@ -35,7 +35,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LogoEmpresaService = exports.MAX_TAMANO_LOGO = void 0;
+exports.LogoEmpresaService = exports.varianteValida = exports.VARIANTES_LOGO = exports.MAX_TAMANO_LOGO = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -52,12 +52,15 @@ const FIRMAS = [
 ];
 const MIME_POR_EXT = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 const PREFIJO_URL = 'empresa-logo';
+exports.VARIANTES_LOGO = ['principal', 'oscuro', 'isotipo', 'isotipoOscuro'];
+const varianteValida = (v) => exports.VARIANTES_LOGO.includes(String(v)) ? v : 'principal';
+exports.varianteValida = varianteValida;
 let LogoEmpresaService = class LogoEmpresaService {
     constructor(clienteRepo) {
         this.clienteRepo = clienteRepo;
         this.baseDir = path.resolve(process.env.UPLOADS_DIR || 'uploads');
     }
-    async subir(clienteId, file, usuarioId) {
+    async subir(clienteId, file, usuarioId, variante = 'principal') {
         if (!file?.buffer?.length)
             throw new common_1.BadRequestException('Archivo requerido');
         if (file.size > exports.MAX_TAMANO_LOGO)
@@ -70,16 +73,32 @@ let LogoEmpresaService = class LogoEmpresaService {
         const dir = path.join(this.baseDir, 'empresas', String(clienteId));
         await fs_1.promises.mkdir(dir, { recursive: true });
         await fs_1.promises.writeFile(path.join(dir, archivo), file.buffer);
-        const anterior = cliente.logoUrl;
         const logoUrl = `${PREFIJO_URL}/${clienteId}/${archivo}`;
-        await this.clienteRepo.update({ id: cliente.id }, { logoUrl, transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId });
+        const anterior = await this.guardarUrl(cliente, variante, logoUrl, usuarioId);
         await this.borrarArchivoPropio(clienteId, anterior);
-        return { logoUrl };
+        return { logoUrl, variante };
     }
-    async quitar(clienteId, usuarioId) {
+    async quitar(clienteId, usuarioId, variante = 'principal') {
         const cliente = await this.obtenerCliente(clienteId);
-        await this.clienteRepo.update({ id: cliente.id }, { logoUrl: null, transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId });
-        await this.borrarArchivoPropio(clienteId, cliente.logoUrl);
+        const anterior = await this.guardarUrl(cliente, variante, null, usuarioId);
+        await this.borrarArchivoPropio(clienteId, anterior);
+    }
+    async guardarUrl(cliente, variante, url, usuarioId) {
+        const audit = { transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId };
+        if (variante === 'principal') {
+            await this.clienteRepo.update({ id: cliente.id }, { logoUrl: url, ...audit });
+            return cliente.logoUrl;
+        }
+        const metadatos = { ...(cliente.metadatos || {}) };
+        const logos = { ...(metadatos.logos || {}) };
+        const anterior = logos[variante];
+        if (url)
+            logos[variante] = url;
+        else
+            delete logos[variante];
+        metadatos.logos = logos;
+        await this.clienteRepo.update({ id: cliente.id }, { metadatos, ...audit });
+        return anterior;
     }
     async rutaPublica(clienteId, archivo) {
         if (!/^\d+$/.test(clienteId) || !/^logo-[0-9a-f-]{36}\.(png|jpg|webp)$/.test(archivo))

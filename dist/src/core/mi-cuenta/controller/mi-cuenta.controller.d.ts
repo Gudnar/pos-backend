@@ -16,14 +16,15 @@ export declare class MiCuentaController {
         mensaje: string;
         datos: import("../../cliente/entity/cliente.entity").Cliente;
     }>;
-    subirLogo(req: any, file: Express.Multer.File): Promise<{
+    subirLogo(req: any, file: Express.Multer.File, variante?: string): Promise<{
         finalizado: boolean;
         mensaje: string;
         datos: {
             logoUrl: string;
+            variante: "principal" | "oscuro" | "isotipo" | "isotipoOscuro";
         };
     }>;
-    quitarLogo(req: any): Promise<{
+    quitarLogo(req: any, variante?: string): Promise<{
         finalizado: boolean;
         mensaje: string;
         datos: null;

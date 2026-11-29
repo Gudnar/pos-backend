@@ -1,6 +1,17 @@
-import { IsString, IsNotEmpty, IsOptional, IsIn, MaxLength } from 'class-validator'
+import { IsString, IsNotEmpty, IsOptional, IsIn, MaxLength, Matches, ValidateIf } from 'class-validator'
+import { Transform } from 'class-transformer'
+
+const normCodigo = ({ value }) => {
+  if (value === undefined) return undefined
+  const v = String(value ?? '').trim().toUpperCase()
+  return v === '' ? null : v
+}
 
 export class CreateContactoClienteDto {
+  @IsOptional() @Transform(normCodigo) @ValidateIf((_, v) => v !== null)
+  @IsString() @Matches(/^[A-Z0-9]{2,8}$/, { message: 'El código debe tener de 2 a 8 letras o números, sin espacios' })
+  codigo?: string | null
+
   @IsString() @IsNotEmpty() @MaxLength(200)
   nombre: string
 
@@ -24,6 +35,10 @@ export class CreateContactoClienteDto {
 }
 
 export class UpdateContactoClienteDto {
+  @IsOptional() @Transform(normCodigo) @ValidateIf((_, v) => v !== null)
+  @IsString() @Matches(/^[A-Z0-9]{2,8}$/, { message: 'El código debe tener de 2 a 8 letras o números, sin espacios' })
+  codigo?: string | null
+
   @IsOptional() @IsString() @MaxLength(200)
   nombre?: string
 

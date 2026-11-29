@@ -13,7 +13,7 @@ export declare class VentasController {
     private readonly extrasSvc;
     private readonly pagosSvc;
     constructor(svc: VentasService, docsSvc: VentaDocumentosService, extrasSvc: VentaExtrasService, pagosSvc: VentaPagosService);
-    listar(req: any, sucursalId?: string, fechaDesde?: string, fechaHasta?: string, estadoVenta?: string, nombreCliente?: string, conSaldo?: string): Promise<{
+    listar(req: any, sucursalId?: string, fechaDesde?: string, fechaHasta?: string, estadoVenta?: string, nombreCliente?: string, conSaldo?: string, ordenCompra?: string): Promise<{
         finalizado: boolean;
         mensaje: string;
         datos: {
@@ -47,6 +47,9 @@ export declare class VentasController {
             direccionCliente?: string | undefined;
             nroPesaje?: string | undefined;
             nroFactura?: string | undefined;
+            ordenCompraId?: string | null | undefined;
+            ordenCompraCodigo?: string | null | undefined;
+            ordenCompraNroCliente?: string | null | undefined;
             estado: string;
             transaccion: string;
             usuarioCreacion: string;

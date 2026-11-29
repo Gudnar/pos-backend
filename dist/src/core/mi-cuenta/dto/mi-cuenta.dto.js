@@ -9,10 +9,43 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateRolClienteDto = exports.CreateRolClienteDto = exports.UpdateUsuarioClienteDto = exports.CreateUsuarioClienteDto = exports.UpdateMiCuentaDto = void 0;
+exports.UpdateRolClienteDto = exports.CreateRolClienteDto = exports.UpdateUsuarioClienteDto = exports.CreateUsuarioClienteDto = exports.UpdateMiCuentaDto = exports.DatosDocumentoDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const vacioANull = () => (0, class_transformer_1.Transform)(({ value }) => (value === '' ? null : value));
+class DatosDocumentoDto {
+}
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(200),
+    __metadata("design:type", String)
+], DatosDocumentoDto.prototype, "direccion", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DatosDocumentoDto.prototype, "redSocial", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DatosDocumentoDto.prototype, "bancoTitular", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
+    __metadata("design:type", String)
+], DatosDocumentoDto.prototype, "bancoNombre", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DatosDocumentoDto.prototype, "bancoCuenta", void 0);
+exports.DatosDocumentoDto = DatosDocumentoDto;
 class UpdateMiCuentaDto {
 }
 __decorate([
@@ -60,6 +93,12 @@ __decorate([
     (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], UpdateMiCuentaDto.prototype, "horarios", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)(),
+    (0, class_transformer_1.Type)(() => DatosDocumentoDto),
+    __metadata("design:type", DatosDocumentoDto)
+], UpdateMiCuentaDto.prototype, "documentos", void 0);
 exports.UpdateMiCuentaDto = UpdateMiCuentaDto;
 class CreateUsuarioClienteDto {
 }

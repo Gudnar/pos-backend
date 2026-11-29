@@ -22,6 +22,7 @@ type OpcionesVenta = {
         fuenteId?: string;
     }[];
     cotizacionId?: string;
+    ordenCompraId?: string;
 };
 export declare class VentasService {
     private readonly ventaRepo;
@@ -33,7 +34,7 @@ export declare class VentasService {
     private readonly ingresosService;
     private readonly dataSource;
     constructor(ventaRepo: Repository<Venta>, detalleRepo: Repository<DetalleVenta>, loteRepo: Repository<Lote>, movRepo: Repository<MovimientoStock>, productoRepo: Repository<Producto>, sesionRepo: Repository<CajaSesion>, ingresosService: IngresosService, dataSource: DataSource);
-    listar(clienteId: string, sucursalId?: string, fechaDesde?: string, fechaHasta?: string, estadoVenta?: string, nombreCliente?: string, conSaldo?: boolean): Promise<Venta[]>;
+    listar(clienteId: string, sucursalId?: string, fechaDesde?: string, fechaHasta?: string, estadoVenta?: string, nombreCliente?: string, conSaldo?: boolean, ordenCompra?: string): Promise<Venta[]>;
     obtener(clienteId: string, id: string): Promise<any>;
     crear(clienteId: string, dto: CrearVentaDto, usuarioId: string, opciones?: OpcionesVenta): Promise<Venta>;
     registrarDesdePOS(clienteId: string, dto: VentaPosDto, usuarioId: string, conCobro: boolean): Promise<Venta>;

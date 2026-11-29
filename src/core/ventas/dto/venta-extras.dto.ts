@@ -12,6 +12,8 @@ export class DatosNotaVentaDto {
   @IsOptional() @vacioANull() @IsString() @MaxLength(50) nroFactura?: string
   @IsOptional() @vacioANull() @IsString() observaciones?: string
   @IsOptional() @Transform(({ value }) => value || null) @IsUUID() contactoClienteId?: string
+  // null quita la orden de compra de la venta
+  @IsOptional() @Transform(({ value }) => value || null) @IsUUID() ordenCompraId?: string | null
 }
 
 export class HojaRutaDto {

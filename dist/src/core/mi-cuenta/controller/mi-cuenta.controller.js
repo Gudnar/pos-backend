@@ -35,12 +35,12 @@ let MiCuentaController = class MiCuentaController {
         const datos = await this.svc.actualizarCliente(req.user.clienteId, dto, req.user.id);
         return { finalizado: true, mensaje: response_messages_1.Messages.SUCCESS_UPDATE, datos };
     }
-    async subirLogo(req, file) {
-        const datos = await this.logoSvc.subir(req.user.clienteId, file, req.user.id);
+    async subirLogo(req, file, variante) {
+        const datos = await this.logoSvc.subir(req.user.clienteId, file, req.user.id, (0, logo_empresa_service_1.varianteValida)(variante));
         return { finalizado: true, mensaje: 'Logo actualizado', datos };
     }
-    async quitarLogo(req) {
-        await this.logoSvc.quitar(req.user.clienteId, req.user.id);
+    async quitarLogo(req, variante) {
+        await this.logoSvc.quitar(req.user.clienteId, req.user.id, (0, logo_empresa_service_1.varianteValida)(variante));
         return { finalizado: true, mensaje: 'Logo eliminado', datos: null };
     }
     async listarRoles(req) {
@@ -98,15 +98,17 @@ __decorate([
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', { limits: { fileSize: logo_empresa_service_1.MAX_TAMANO_LOGO, files: 1 } })),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.UploadedFile)()),
+    __param(2, (0, common_1.Query)('variante')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [Object, Object, String]),
     __metadata("design:returntype", Promise)
 ], MiCuentaController.prototype, "subirLogo", null);
 __decorate([
     (0, common_1.Delete)('logo'),
     __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('variante')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", Promise)
 ], MiCuentaController.prototype, "quitarLogo", null);
 __decorate([

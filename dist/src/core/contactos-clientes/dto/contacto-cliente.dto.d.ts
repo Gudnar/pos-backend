@@ -1,4 +1,5 @@
 export declare class CreateContactoClienteDto {
+    codigo?: string | null;
     nombre: string;
     empresa?: string;
     grupo?: string;
@@ -8,6 +9,7 @@ export declare class CreateContactoClienteDto {
     estado?: string;
 }
 export declare class UpdateContactoClienteDto {
+    codigo?: string | null;
     nombre?: string;
     empresa?: string;
     grupo?: string;

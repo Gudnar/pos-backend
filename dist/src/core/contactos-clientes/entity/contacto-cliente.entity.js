@@ -28,6 +28,10 @@ __decorate([
     __metadata("design:type", String)
 ], ContactoCliente.prototype, "clienteId", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'codigo', type: 'varchar', length: 10, nullable: true }),
+    __metadata("design:type", Object)
+], ContactoCliente.prototype, "codigo", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'nombre', length: 200 }),
     __metadata("design:type", String)
 ], ContactoCliente.prototype, "nombre", void 0);

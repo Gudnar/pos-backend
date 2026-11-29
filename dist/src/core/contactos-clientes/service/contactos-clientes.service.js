@@ -31,7 +31,7 @@ let ContactosClientesService = class ContactosClientesService {
             .where('c.cliente_id = :clienteId AND c._estado = :estado', { clienteId, estado: constants_1.Status.ACTIVE })
             .orderBy('c.nombre', 'ASC');
         if (q && q.trim().length >= 1) {
-            qb.andWhere('(LOWER(c.nombre) LIKE LOWER(:q) OR LOWER(c.empresa) LIKE LOWER(:q))', { q: `%${q.trim()}%` });
+            qb.andWhere('(LOWER(c.nombre) LIKE LOWER(:q) OR LOWER(c.empresa) LIKE LOWER(:q) OR LOWER(c.codigo) LIKE LOWER(:q))', { q: `%${q.trim()}%` });
         }
         const contactos = await qb.getMany();
         if (!contactos.length)
@@ -48,7 +48,19 @@ let ContactosClientesService = class ContactosClientesService {
             throw new common_1.NotFoundException(response_messages_1.Messages.NOT_FOUND);
         return c;
     }
+    async validarCodigo(clienteId, codigo, excluirId) {
+        if (!codigo)
+            return;
+        const qb = this.repo.createQueryBuilder('c')
+            .where('c.cliente_id = :clienteId AND c._estado = :estado AND UPPER(c.codigo) = :codigo', { clienteId, estado: constants_1.Status.ACTIVE, codigo });
+        if (excluirId)
+            qb.andWhere('c.id <> :excluirId', { excluirId });
+        const otro = await qb.getOne();
+        if (otro)
+            throw new common_1.BadRequestException(`El código ${codigo} ya lo usa el cliente ${otro.nombre}`);
+    }
     async crear(clienteId, dto, usuarioCreacion) {
+        await this.validarCodigo(clienteId, dto.codigo);
         return this.repo.save(this.repo.create({
             ...dto,
             clienteId,
@@ -60,6 +72,8 @@ let ContactosClientesService = class ContactosClientesService {
     }
     async actualizar(clienteId, id, dto, usuarioModificacion) {
         const contacto = await this.obtener(clienteId, id);
+        if (dto.codigo !== undefined)
+            await this.validarCodigo(clienteId, dto.codigo, id);
         const { estado: estadoDto, ...rest } = dto;
         const activo = estadoDto !== undefined ? estadoDto !== 'inactivo' : contacto.activo;
         Object.assign(contacto, { ...rest, activo, transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion });

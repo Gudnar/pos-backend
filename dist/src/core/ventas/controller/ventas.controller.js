@@ -33,9 +33,9 @@ let VentasController = class VentasController {
         this.extrasSvc = extrasSvc;
         this.pagosSvc = pagosSvc;
     }
-    async listar(req, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldo) {
+    async listar(req, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldo, ordenCompra) {
         const conSaldoBool = conSaldo === 'true' ? true : conSaldo === 'false' ? false : undefined;
-        const ventas = await this.svc.listar(req.user.clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldoBool);
+        const ventas = await this.svc.listar(req.user.clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldoBool, ordenCompra);
         const ids = ventas.map(v => v.id);
         const docs = await this.docsSvc.tiposPorVenta(req.user.clienteId, ids);
         const comisiones = await this.extrasSvc.totalComisionesPorVenta(req.user.clienteId, ids);
@@ -160,8 +160,9 @@ __decorate([
     __param(4, (0, common_1.Query)('estadoVenta')),
     __param(5, (0, common_1.Query)('nombreCliente')),
     __param(6, (0, common_1.Query)('conSaldo')),
+    __param(7, (0, common_1.Query)('ordenCompra')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, String, String, String, String, String]),
+    __metadata("design:paramtypes", [Object, String, String, String, String, String, String, String]),
     __metadata("design:returntype", Promise)
 ], VentasController.prototype, "listar", null);
 __decorate([

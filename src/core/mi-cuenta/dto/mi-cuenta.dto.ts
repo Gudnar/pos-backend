@@ -1,8 +1,16 @@
-import { IsString, IsOptional, IsEmail, MinLength, IsArray, IsIn, IsObject, IsBoolean } from 'class-validator'
-import { Transform } from 'class-transformer'
+import { IsString, IsOptional, IsEmail, MinLength, MaxLength, IsArray, IsIn, IsObject, IsBoolean, ValidateNested } from 'class-validator'
+import { Transform, Type } from 'class-transformer'
 
 // Los formularios envían '' en campos opcionales vacíos: se guardan como null
 const vacioANull = () => Transform(({ value }) => (value === '' ? null : value))
+
+export class DatosDocumentoDto {
+  @IsOptional() @IsString() @MaxLength(200) direccion?: string
+  @IsOptional() @IsString() @MaxLength(150) redSocial?: string
+  @IsOptional() @IsString() @MaxLength(150) bancoTitular?: string
+  @IsOptional() @IsString() @MaxLength(100) bancoNombre?: string
+  @IsOptional() @IsString() @MaxLength(150) bancoCuenta?: string
+}
 
 export class UpdateMiCuentaDto {
   @IsOptional() @IsString() nombre?: string
@@ -14,6 +22,8 @@ export class UpdateMiCuentaDto {
   @IsOptional() @IsString() horaFinAtencion?: string
   @IsOptional() @IsArray() servicios?: string[]
   @IsOptional() @IsArray() horarios?: { dia: string; franjas: { inicio: string; fin: string }[] }[]
+  /** Datos que salen en los documentos impresos: dirección, red social y cuenta bancaria */
+  @IsOptional() @ValidateNested() @Type(() => DatosDocumentoDto) documentos?: DatosDocumentoDto
 }
 
 export class CreateUsuarioClienteDto {

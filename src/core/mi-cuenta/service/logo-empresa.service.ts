@@ -20,13 +20,19 @@ const MIME_POR_EXT: Record<string, string> = { png: 'image/png', jpg: 'image/jpe
 // Ruta relativa al API que se guarda en cliente.logo_url; el frontend le antepone la URL del backend
 const PREFIJO_URL = 'empresa-logo'
 
+/** principal → cliente.logo_url; oscuro (fondos oscuros), isotipo (solo el símbolo) e isotipoOscuro → metadatos.logos */
+export const VARIANTES_LOGO = ['principal', 'oscuro', 'isotipo', 'isotipoOscuro'] as const
+export type VarianteLogo = typeof VARIANTES_LOGO[number]
+export const varianteValida = (v?: string): VarianteLogo =>
+  (VARIANTES_LOGO as readonly string[]).includes(String(v)) ? (v as VarianteLogo) : 'principal'
+
 @Injectable()
 export class LogoEmpresaService {
   private readonly baseDir = path.resolve(process.env.UPLOADS_DIR || 'uploads')
 
   constructor(@InjectRepository(Cliente) private readonly clienteRepo: Repository<Cliente>) {}
 
-  async subir(clienteId: string, file: Express.Multer.File, usuarioId: string): Promise<{ logoUrl: string }> {
+  async subir(clienteId: string, file: Express.Multer.File, usuarioId: string, variante: VarianteLogo = 'principal'): Promise<{ logoUrl: string; variante: VarianteLogo }> {
     if (!file?.buffer?.length) throw new BadRequestException('Archivo requerido')
     if (file.size > MAX_TAMANO_LOGO) throw new BadRequestException('El logo supera el tamaño máximo de 2 MB')
     const firma = FIRMAS.find(f => f.match(file.buffer))
@@ -38,17 +44,33 @@ export class LogoEmpresaService {
     await fs.mkdir(dir, { recursive: true })
     await fs.writeFile(path.join(dir, archivo), file.buffer)
 
-    const anterior = cliente.logoUrl
     const logoUrl = `${PREFIJO_URL}/${clienteId}/${archivo}`
-    await this.clienteRepo.update({ id: cliente.id }, { logoUrl, transaccion: Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId })
+    const anterior = await this.guardarUrl(cliente, variante, logoUrl, usuarioId)
     await this.borrarArchivoPropio(clienteId, anterior)
-    return { logoUrl }
+    return { logoUrl, variante }
   }
 
-  async quitar(clienteId: string, usuarioId: string): Promise<void> {
+  async quitar(clienteId: string, usuarioId: string, variante: VarianteLogo = 'principal'): Promise<void> {
     const cliente = await this.obtenerCliente(clienteId)
-    await this.clienteRepo.update({ id: cliente.id }, { logoUrl: null as any, transaccion: Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId })
-    await this.borrarArchivoPropio(clienteId, cliente.logoUrl)
+    const anterior = await this.guardarUrl(cliente, variante, null, usuarioId)
+    await this.borrarArchivoPropio(clienteId, anterior)
+  }
+
+  /** Guarda la URL de la variante y devuelve la anterior */
+  private async guardarUrl(cliente: Cliente, variante: VarianteLogo, url: string | null, usuarioId: string): Promise<string | null | undefined> {
+    const audit = { transaccion: Transacccion.ACTUALIZAR, usuarioModificacion: usuarioId }
+    if (variante === 'principal') {
+      await this.clienteRepo.update({ id: cliente.id }, { logoUrl: url as any, ...audit })
+      return cliente.logoUrl
+    }
+    const metadatos = { ...(cliente.metadatos || {}) }
+    const logos = { ...(metadatos.logos || {}) }
+    const anterior = logos[variante]
+    if (url) logos[variante] = url
+    else delete logos[variante]
+    metadatos.logos = logos
+    await this.clienteRepo.update({ id: cliente.id }, { metadatos, ...audit } as any)
+    return anterior
   }
 
   /** Para el endpoint público: valida los parámetros para que no se pueda salir de la carpeta de logos. */

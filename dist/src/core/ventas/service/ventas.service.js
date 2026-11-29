@@ -24,6 +24,7 @@ const producto_entity_1 = require("../../productos/entity/producto.entity");
 const caja_sesion_entity_1 = require("../../caja/entity/caja-sesion.entity");
 const venta_pago_entity_1 = require("../entity/venta-pago.entity");
 const cotizaciones_service_1 = require("./cotizaciones.service");
+const ordenes_cliente_service_1 = require("./ordenes-cliente.service");
 const movimiento_fuente_entity_1 = require("../../fuentes/entity/movimiento-fuente.entity");
 const venta_pagos_service_1 = require("./venta-pagos.service");
 const ingresos_service_1 = require("../../ingresos/service/ingresos.service");
@@ -43,7 +44,7 @@ let VentasService = class VentasService {
         this.ingresosService = ingresosService;
         this.dataSource = dataSource;
     }
-    async listar(clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldo) {
+    async listar(clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldo, ordenCompra) {
         let qb = this.ventaRepo.createQueryBuilder('v')
             .where('v.clienteId = :clienteId', { clienteId })
             .andWhere('v.estado = :est', { est: constants_1.Status.ACTIVE })
@@ -59,6 +60,9 @@ let VentasService = class VentasService {
             qb = qb.andWhere('v.fecha <= :fechaHasta', { fechaHasta });
         if (nombreCliente)
             qb = qb.andWhere('v.nombreCliente ILIKE :nombreCliente', { nombreCliente: `%${nombreCliente}%` });
+        if (ordenCompra && ordenCompra.trim()) {
+            qb = qb.andWhere('(v.ordenCompraCodigo ILIKE :oc OR v.ordenCompraNroCliente ILIKE :oc)', { oc: `%${ordenCompra.trim()}%` });
+        }
         if (conSaldo !== undefined) {
             if (conSaldo) {
                 qb = qb.andWhere('COALESCE(v.total, 0) > COALESCE(v.montoPagado, 0)');
@@ -92,6 +96,7 @@ let VentasService = class VentasService {
             const year = new Date().getFullYear();
             const count = await manager.count(venta_entity_1.Venta, { where: { clienteId } });
             const nroVenta = `V-${year}-${String(count + 1).padStart(5, '0')}`;
+            const orden = await ordenes_cliente_service_1.OrdenesClienteService.datosParaVenta(manager, clienteId, opciones.ordenCompraId, dto.contactoClienteId);
             const detallesResueltos = [];
             let subtotal = 0;
             for (const det of dto.detalles) {
@@ -161,6 +166,7 @@ let VentasService = class VentasService {
                 montoEfectivo: opciones.montoEfectivoCaja ?? null,
                 nitCi: opciones.nitCi || null, telefonoCliente: opciones.telefonoCliente || null,
                 cotizacionId: opciones.cotizacionId || null,
+                ...orden,
                 contactoClienteId: dto.contactoClienteId, nombreCliente: dto.nombreCliente,
                 observaciones: dto.observaciones,
                 estado: constants_1.Status.ACTIVE, transaccion: constants_1.Transacccion.CREAR, usuarioCreacion: usuarioId,
@@ -303,6 +309,7 @@ let VentasService = class VentasService {
         }).reverse();
         return this.crear(clienteId, ventaDto, usuarioId, {
             cotizacionId: dto.cotizacionId,
+            ordenCompraId: dto.ordenCompraId,
             pagos: pagosNetos,
             fecha: dto.fecha,
             estadoVenta: saldo > 0 ? venta_entity_1.EstadoVenta.PENDIENTE : venta_entity_1.EstadoVenta.PAGADA,

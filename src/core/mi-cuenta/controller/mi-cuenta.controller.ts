@@ -1,9 +1,9 @@
 import {
   Controller, Get, Put, Post, Delete,
-  Body, Param, Req, UseGuards, HttpCode, HttpStatus, UseInterceptors, UploadedFile,
+  Body, Param, Query, Req, UseGuards, HttpCode, HttpStatus, UseInterceptors, UploadedFile,
 } from '@nestjs/common'
 import { FileInterceptor } from '@nestjs/platform-express'
-import { LogoEmpresaService, MAX_TAMANO_LOGO } from '../service/logo-empresa.service'
+import { LogoEmpresaService, MAX_TAMANO_LOGO, varianteValida } from '../service/logo-empresa.service'
 import { JwtAuthGuard } from '../../authentication/guards/jwt-auth.guard'
 import { RolesGuard } from '../../authentication/guards/roles.guard'
 import { Roles } from '../../authentication/decorators/roles.decorator'
@@ -44,14 +44,14 @@ export class MiCuentaController {
 
   @Post('logo')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_TAMANO_LOGO, files: 1 } }))
-  async subirLogo(@Req() req: any, @UploadedFile() file: Express.Multer.File) {
-    const datos = await this.logoSvc.subir(req.user.clienteId, file, req.user.id)
+  async subirLogo(@Req() req: any, @UploadedFile() file: Express.Multer.File, @Query('variante') variante?: string) {
+    const datos = await this.logoSvc.subir(req.user.clienteId, file, req.user.id, varianteValida(variante))
     return { finalizado: true, mensaje: 'Logo actualizado', datos }
   }
 
   @Delete('logo')
-  async quitarLogo(@Req() req: any) {
-    await this.logoSvc.quitar(req.user.clienteId, req.user.id)
+  async quitarLogo(@Req() req: any, @Query('variante') variante?: string) {
+    await this.logoSvc.quitar(req.user.clienteId, req.user.id, varianteValida(variante))
     return { finalizado: true, mensaje: 'Logo eliminado', datos: null }
   }
 

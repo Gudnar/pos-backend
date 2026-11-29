@@ -42,5 +42,8 @@ export declare class Venta extends AuditoriaEntity {
     direccionCliente?: string;
     nroPesaje?: string;
     nroFactura?: string;
+    ordenCompraId?: string | null;
+    ordenCompraCodigo?: string | null;
+    ordenCompraNroCliente?: string | null;
     constructor(data?: Partial<Venta>);
 }

@@ -9,6 +9,10 @@ export class ContactoCliente extends AuditoriaEntity {
   @Column({ name: 'cliente_id', type: 'bigint' })
   clienteId: string
 
+  // Código corto del cliente (ej. MAP); se usa en sus órdenes de compra ORD-MAP-001
+  @Column({ name: 'codigo', type: 'varchar', length: 10, nullable: true })
+  codigo?: string | null
+
   @Column({ name: 'nombre', length: 200 })
   nombre: string
 

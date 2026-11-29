@@ -36,9 +36,10 @@ export class VentasController {
     @Query('estadoVenta') estadoVenta?: string,
     @Query('nombreCliente') nombreCliente?: string,
     @Query('conSaldo') conSaldo?: string,
+    @Query('ordenCompra') ordenCompra?: string,
   ) {
     const conSaldoBool = conSaldo === 'true' ? true : conSaldo === 'false' ? false : undefined
-    const ventas = await this.svc.listar(req.user.clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldoBool)
+    const ventas = await this.svc.listar(req.user.clienteId, sucursalId, fechaDesde, fechaHasta, estadoVenta, nombreCliente, conSaldoBool, ordenCompra)
     const ids = ventas.map(v => v.id)
     const docs = await this.docsSvc.tiposPorVenta(req.user.clienteId, ids)
     const comisiones = await this.extrasSvc.totalComisionesPorVenta(req.user.clienteId, ids)

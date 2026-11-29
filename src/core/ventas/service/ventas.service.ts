@@ -9,6 +9,7 @@ import { Producto } from '../../productos/entity/producto.entity'
 import { CajaSesion, EstadoSesion } from '../../caja/entity/caja-sesion.entity'
 import { VentaPago, OrigenPagoVenta } from '../entity/venta-pago.entity'
 import { CotizacionesService } from './cotizaciones.service'
+import { OrdenesClienteService } from './ordenes-cliente.service'
 import { MovimientoFuente, TipoMovimiento as TipoMovFuente, CategoriaMovimiento } from '../../fuentes/entity/movimiento-fuente.entity'
 import { ORIGEN_MOV_PAGO } from './venta-pagos.service'
 import { IngresosService } from '../../ingresos/service/ingresos.service'
@@ -28,6 +29,8 @@ type OpcionesVenta = {
   pagos?: { metodoPago: string; monto: number; referencia?: string; fuenteId?: string }[]
   // Cotización que se convierte en esta venta
   cotizacionId?: string
+  // Orden de compra del cliente
+  ordenCompraId?: string
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100
@@ -56,6 +59,7 @@ export class VentasService {
     estadoVenta?: string,
     nombreCliente?: string,
     conSaldo?: boolean,
+    ordenCompra?: string,
   ): Promise<Venta[]> {
     let qb = this.ventaRepo.createQueryBuilder('v')
       .where('v.clienteId = :clienteId', { clienteId })
@@ -72,6 +76,11 @@ export class VentasService {
 
     // Filtro de nombre de cliente
     if (nombreCliente) qb = qb.andWhere('v.nombreCliente ILIKE :nombreCliente', { nombreCliente: `%${nombreCliente}%` })
+
+    // Orden de compra del cliente: por código (ORD-MAP-001) o N° propio del cliente
+    if (ordenCompra && ordenCompra.trim()) {
+      qb = qb.andWhere('(v.ordenCompraCodigo ILIKE :oc OR v.ordenCompraNroCliente ILIKE :oc)', { oc: `%${ordenCompra.trim()}%` })
+    }
 
     // Filtro de saldo pendiente
     if (conSaldo !== undefined) {
@@ -115,6 +124,8 @@ export class VentasService {
       const year = new Date().getFullYear()
       const count = await manager.count(Venta, { where: { clienteId } })
       const nroVenta = `V-${year}-${String(count + 1).padStart(5, '0')}`
+
+      const orden = await OrdenesClienteService.datosParaVenta(manager, clienteId, opciones.ordenCompraId, dto.contactoClienteId)
 
       // Process each line: find lotes using product picking method
       type Asignacion = { loteId: string; cantidad: number; lote: Lote }
@@ -206,6 +217,7 @@ export class VentasService {
         montoEfectivo: opciones.montoEfectivoCaja ?? null,
         nitCi: opciones.nitCi || null, telefonoCliente: opciones.telefonoCliente || null,
         cotizacionId: opciones.cotizacionId || null,
+        ...orden,
         contactoClienteId: dto.contactoClienteId, nombreCliente: dto.nombreCliente,
         observaciones: dto.observaciones,
         estado: Status.ACTIVE, transaccion: Transacccion.CREAR, usuarioCreacion: usuarioId,
@@ -382,6 +394,7 @@ export class VentasService {
 
     return this.crear(clienteId, ventaDto, usuarioId, {
       cotizacionId: dto.cotizacionId,
+      ordenCompraId: dto.ordenCompraId,
       pagos: pagosNetos,
       fecha: dto.fecha,
       estadoVenta: saldo > 0 ? EstadoVenta.PENDIENTE : EstadoVenta.PAGADA,

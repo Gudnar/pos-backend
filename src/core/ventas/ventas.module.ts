@@ -8,6 +8,10 @@ import { VentaComision } from './entity/venta-comision.entity'
 import { VentaPago } from './entity/venta-pago.entity'
 import { Cotizacion } from './entity/cotizacion.entity'
 import { CotizacionDetalle } from './entity/cotizacion-detalle.entity'
+import { OrdenCompraCliente } from './entity/orden-compra-cliente.entity'
+import { ContactoCliente } from '../contactos-clientes/entity/contacto-cliente.entity'
+import { OrdenesClienteService } from './service/ordenes-cliente.service'
+import { OrdenesClienteController } from './controller/ordenes-cliente.controller'
 import { CotizacionesService } from './service/cotizaciones.service'
 import { CotizacionesController } from './controller/cotizaciones.controller'
 import { FuentesModule } from '../fuentes/fuentes.module'
@@ -24,12 +28,12 @@ import { VentasController } from './controller/ventas.controller'
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Venta, DetalleVenta, VentaDocumento, VentaHojaRuta, VentaComision, VentaPago, Cotizacion, CotizacionDetalle, Lote, MovimientoStock, Producto, CajaSesion]),
+    TypeOrmModule.forFeature([Venta, DetalleVenta, VentaDocumento, VentaHojaRuta, VentaComision, VentaPago, Cotizacion, CotizacionDetalle, OrdenCompraCliente, ContactoCliente, Lote, MovimientoStock, Producto, CajaSesion]),
     IngresosModule,
     FuentesModule,
   ],
-  controllers: [VentasController, CotizacionesController],
-  providers: [VentasService, VentaDocumentosService, VentaExtrasService, VentaPagosService, CotizacionesService],
+  controllers: [VentasController, CotizacionesController, OrdenesClienteController],
+  providers: [VentasService, VentaDocumentosService, VentaExtrasService, VentaPagosService, CotizacionesService, OrdenesClienteService],
   exports: [VentasService],
 })
 export class VentasModule {}

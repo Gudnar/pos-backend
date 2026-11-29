@@ -8,6 +8,7 @@ import { VentaHojaRuta } from '../entity/venta-hoja-ruta.entity'
 import { VentaComision } from '../entity/venta-comision.entity'
 import { MovimientosFuenteService } from '../../fuentes/service/movimientos-fuente.service'
 import { Status, Transacccion } from '../../../common/constants'
+import { OrdenesClienteService } from './ordenes-cliente.service'
 import { DatosNotaVentaDto, HojaRutaDto, CrearComisionDto } from '../dto/venta-extras.dto'
 
 export const ORIGEN_COMISION = 'venta_comision'
@@ -36,7 +37,18 @@ export class VentaExtrasService {
   async actualizarDatosNota(clienteId: string, ventaId: string, dto: DatosNotaVentaDto, usuarioId: string): Promise<Venta> {
     const venta = await this.obtenerVenta(clienteId, ventaId)
     if (dto.contactoClienteId) await this.validarContacto(clienteId, dto.contactoClienteId)
-    Object.assign(venta, dto, { usuarioModificacion: usuarioId, transaccion: Transacccion.ACTUALIZAR })
+    const { ordenCompraId, ...datos } = dto
+    const contactoFinal = dto.contactoClienteId !== undefined ? dto.contactoClienteId : venta.contactoClienteId
+    const cambiaContacto = contactoFinal !== venta.contactoClienteId
+    let orden = {}
+    if (ordenCompraId !== undefined && (ordenCompraId !== venta.ordenCompraId || cambiaContacto)) {
+      // Asignar otra orden (o quitarla con null); se valida contra el cliente final de la venta
+      orden = await OrdenesClienteService.datosParaVenta(this.ds.manager, clienteId, ordenCompraId, contactoFinal)
+    } else if (cambiaContacto && venta.ordenCompraId) {
+      // La orden era del cliente anterior: se quita
+      orden = { ordenCompraId: null, ordenCompraCodigo: null, ordenCompraNroCliente: null }
+    }
+    Object.assign(venta, datos, orden, { usuarioModificacion: usuarioId, transaccion: Transacccion.ACTUALIZAR })
     return this.ventaRepo.save(venta)
   }
 
@@ -211,7 +223,16 @@ export class VentaExtrasService {
     }
 
     const hojaRuta = await this.hojaRepo.findOne({ where: { clienteId, ventaId, estado: Status.ACTIVE } })
-    return { venta, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null, representante: representante || null, hojaRuta }
+    // Orden de compra: el código y el N° del cliente salen de la copia en la venta; las fechas, de la orden
+    let ordenCompra: any = null
+    if (venta.ordenCompraId) {
+      const [o] = await this.ds.query(
+        `SELECT fecha_emision::text AS "fechaEmision", fecha_entrega_max::text AS "fechaEntregaMax"
+           FROM ${this.schema}.orden_compra_cliente WHERE id = $1 AND cliente_id = $2`,
+        [venta.ordenCompraId, clienteId])
+      ordenCompra = { codigo: venta.ordenCompraCodigo, nroOrdenCliente: venta.ordenCompraNroCliente, ...(o || {}) }
+    }
+    return { venta, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null, representante: representante || null, hojaRuta, ordenCompra }
   }
 
   private async validarContacto(clienteId: string, contactoId: string) {

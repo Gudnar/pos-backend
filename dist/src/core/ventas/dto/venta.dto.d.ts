@@ -40,6 +40,7 @@ export declare class VentaPosDto {
     pagos?: PagoVentaDto[];
     registrarDeuda?: boolean;
     cotizacionId?: string;
+    ordenCompraId?: string;
     detalles: DetalleVentaDto[];
 }
 export declare class AnularVentaDto {

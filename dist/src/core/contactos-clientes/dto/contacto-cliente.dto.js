@@ -11,8 +11,23 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateContactoClienteDto = exports.CreateContactoClienteDto = void 0;
 const class_validator_1 = require("class-validator");
+const class_transformer_1 = require("class-transformer");
+const normCodigo = ({ value }) => {
+    if (value === undefined)
+        return undefined;
+    const v = String(value ?? '').trim().toUpperCase();
+    return v === '' ? null : v;
+};
 class CreateContactoClienteDto {
 }
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(normCodigo),
+    (0, class_validator_1.ValidateIf)((_, v) => v !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^[A-Z0-9]{2,8}$/, { message: 'El código debe tener de 2 a 8 letras o números, sin espacios' }),
+    __metadata("design:type", Object)
+], CreateContactoClienteDto.prototype, "codigo", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
@@ -56,6 +71,14 @@ __decorate([
 exports.CreateContactoClienteDto = CreateContactoClienteDto;
 class UpdateContactoClienteDto {
 }
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(normCodigo),
+    (0, class_validator_1.ValidateIf)((_, v) => v !== null),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^[A-Z0-9]{2,8}$/, { message: 'El código debe tener de 2 a 8 letras o números, sin espacios' }),
+    __metadata("design:type", Object)
+], UpdateContactoClienteDto.prototype, "codigo", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

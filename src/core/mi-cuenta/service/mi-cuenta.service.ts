@@ -59,7 +59,12 @@ export class MiCuentaService {
 
   async actualizarCliente(clienteId: string, dto: UpdateMiCuentaDto, usuarioModificacion: string): Promise<Cliente> {
     const cliente = await this.obtenerCliente(clienteId)
-    Object.assign(cliente, { ...dto, transaccion: Transacccion.ACTUALIZAR, usuarioModificacion })
+    const { documentos, ...resto } = dto
+    // Los datos de documentos van en metadatos (sin pisar los logos alternativos ni otras claves)
+    const metadatos = documentos
+      ? { ...(cliente.metadatos || {}), ...Object.fromEntries(Object.entries(documentos).map(([k, v]) => [k, (v ?? '').trim()])) }
+      : cliente.metadatos
+    Object.assign(cliente, { ...resto, metadatos, transaccion: Transacccion.ACTUALIZAR, usuarioModificacion })
     return this.clienteRepo.save(cliente)
   }
 

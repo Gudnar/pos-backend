@@ -75,7 +75,11 @@ let MiCuentaService = class MiCuentaService {
     }
     async actualizarCliente(clienteId, dto, usuarioModificacion) {
         const cliente = await this.obtenerCliente(clienteId);
-        Object.assign(cliente, { ...dto, transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion });
+        const { documentos, ...resto } = dto;
+        const metadatos = documentos
+            ? { ...(cliente.metadatos || {}), ...Object.fromEntries(Object.entries(documentos).map(([k, v]) => [k, (v ?? '').trim()])) }
+            : cliente.metadatos;
+        Object.assign(cliente, { ...resto, metadatos, transaccion: constants_1.Transacccion.ACTUALIZAR, usuarioModificacion });
         return this.clienteRepo.save(cliente);
     }
     async listarRoles(clienteId) {

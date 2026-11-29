@@ -106,6 +106,16 @@ export class Venta extends AuditoriaEntity {
   @Column({ name: 'nro_factura', length: 50, nullable: true })
   nroFactura?: string
 
+  // Orden de compra del cliente; el código y el N° del cliente se copian para la nota impresa
+  @Column({ name: 'orden_compra_id', type: 'uuid', nullable: true })
+  ordenCompraId?: string | null
+
+  @Column({ name: 'orden_compra_codigo', type: 'varchar', length: 30, nullable: true })
+  ordenCompraCodigo?: string | null
+
+  @Column({ name: 'orden_compra_nro_cliente', type: 'varchar', length: 60, nullable: true })
+  ordenCompraNroCliente?: string | null
+
   constructor(data?: Partial<Venta>) {
     super(data)
     if (data) Object.assign(this, data)

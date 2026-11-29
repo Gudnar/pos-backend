@@ -23,6 +23,7 @@ const venta_hoja_ruta_entity_1 = require("../entity/venta-hoja-ruta.entity");
 const venta_comision_entity_1 = require("../entity/venta-comision.entity");
 const movimientos_fuente_service_1 = require("../../fuentes/service/movimientos-fuente.service");
 const constants_1 = require("../../../common/constants");
+const ordenes_cliente_service_1 = require("./ordenes-cliente.service");
 exports.ORIGEN_COMISION = 'venta_comision';
 let VentaExtrasService = class VentaExtrasService {
     constructor(ventaRepo, detalleRepo, hojaRepo, comisionRepo, movimientosSvc, ds) {
@@ -44,7 +45,17 @@ let VentaExtrasService = class VentaExtrasService {
         const venta = await this.obtenerVenta(clienteId, ventaId);
         if (dto.contactoClienteId)
             await this.validarContacto(clienteId, dto.contactoClienteId);
-        Object.assign(venta, dto, { usuarioModificacion: usuarioId, transaccion: constants_1.Transacccion.ACTUALIZAR });
+        const { ordenCompraId, ...datos } = dto;
+        const contactoFinal = dto.contactoClienteId !== undefined ? dto.contactoClienteId : venta.contactoClienteId;
+        const cambiaContacto = contactoFinal !== venta.contactoClienteId;
+        let orden = {};
+        if (ordenCompraId !== undefined && (ordenCompraId !== venta.ordenCompraId || cambiaContacto)) {
+            orden = await ordenes_cliente_service_1.OrdenesClienteService.datosParaVenta(this.ds.manager, clienteId, ordenCompraId, contactoFinal);
+        }
+        else if (cambiaContacto && venta.ordenCompraId) {
+            orden = { ordenCompraId: null, ordenCompraCodigo: null, ordenCompraNroCliente: null };
+        }
+        Object.assign(venta, datos, orden, { usuarioModificacion: usuarioId, transaccion: constants_1.Transacccion.ACTUALIZAR });
         return this.ventaRepo.save(venta);
     }
     async obtenerHojaRuta(clienteId, ventaId) {
@@ -183,7 +194,13 @@ let VentaExtrasService = class VentaExtrasService {
          ORDER BY fecha_inicio DESC NULLS LAST LIMIT 1`, [clienteId, venta.contactoClienteId, constants_1.Status.ACTIVE]);
         }
         const hojaRuta = await this.hojaRepo.findOne({ where: { clienteId, ventaId, estado: constants_1.Status.ACTIVE } });
-        return { venta, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null, representante: representante || null, hojaRuta };
+        let ordenCompra = null;
+        if (venta.ordenCompraId) {
+            const [o] = await this.ds.query(`SELECT fecha_emision::text AS "fechaEmision", fecha_entrega_max::text AS "fechaEntregaMax"
+           FROM ${this.schema}.orden_compra_cliente WHERE id = $1 AND cliente_id = $2`, [venta.ordenCompraId, clienteId]);
+            ordenCompra = { codigo: venta.ordenCompraCodigo, nroOrdenCliente: venta.ordenCompraNroCliente, ...(o || {}) };
+        }
+        return { venta, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null, representante: representante || null, hojaRuta, ordenCompra };
     }
     async validarContacto(clienteId, contactoId) {
         const [c] = await this.ds.query(`SELECT id FROM ${this.schema}.contacto_cliente WHERE id = $1 AND cliente_id = $2 AND _estado = $3`, [contactoId, clienteId, constants_1.Status.ACTIVE]);

@@ -1,3 +1,10 @@
+export declare class DatosDocumentoDto {
+    direccion?: string;
+    redSocial?: string;
+    bancoTitular?: string;
+    bancoNombre?: string;
+    bancoCuenta?: string;
+}
 export declare class UpdateMiCuentaDto {
     nombre?: string;
     logoUrl?: string;
@@ -14,6 +21,7 @@ export declare class UpdateMiCuentaDto {
             fin: string;
         }[];
     }[];
+    documentos?: DatosDocumentoDto;
 }
 export declare class CreateUsuarioClienteDto {
     usuario: string;
