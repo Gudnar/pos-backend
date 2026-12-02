@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const subcategoria_producto_entity_1 = require("../entity/subcategoria-producto.entity");
 const constants_1 = require("../../../common/constants");
 const response_messages_1 = require("../../../common/constants/response-messages");
+const eliminar_catalogo_1 = require("../../../common/lib/eliminar-catalogo");
 let SubcategoriasProductoService = class SubcategoriasProductoService {
     constructor(repo) {
         this.repo = repo;
@@ -56,8 +57,11 @@ let SubcategoriasProductoService = class SubcategoriasProductoService {
     }
     async eliminar(clienteId, id, usuarioModificacion) {
         const s = await this.obtener(clienteId, id);
-        Object.assign(s, { estado: constants_1.Status.ELIMINATE, transaccion: constants_1.Transacccion.ELIMINAR, usuarioModificacion });
-        await this.repo.save(s);
+        await this.repo.manager.transaction(async (manager) => {
+            await (0, eliminar_catalogo_1.eliminarProductosDeSubcategorias)(manager, clienteId, [s.id], usuarioModificacion);
+            Object.assign(s, { estado: constants_1.Status.ELIMINATE, transaccion: constants_1.Transacccion.ELIMINAR, usuarioModificacion });
+            await manager.save(s);
+        });
     }
 };
 SubcategoriasProductoService = __decorate([

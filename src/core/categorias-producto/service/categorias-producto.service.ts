@@ -4,6 +4,7 @@ import { Repository } from 'typeorm'
 import { CategoriaProducto } from '../entity/categoria-producto.entity'
 import { Status, Transacccion } from '../../../common/constants'
 import { Messages } from '../../../common/constants/response-messages'
+import { eliminarProductosDeSubcategorias } from '../../../common/lib/eliminar-catalogo'
 import { CreateCategoriaProductoDto, UpdateCategoriaProductoDto } from '../dto/categoria-producto.dto'
 
 @Injectable()
@@ -54,7 +55,22 @@ export class CategoriasProductoService {
 
   async eliminar(clienteId: string, id: string, usuarioModificacion: string): Promise<void> {
     const c = await this.obtener(clienteId, id)
-    Object.assign(c, { estado: Status.ELIMINATE, transaccion: Transacccion.ELIMINAR, usuarioModificacion })
-    await this.repo.save(c)
+    // Se eliminan con ella sus subcategorías y los productos de éstas
+    await this.repo.manager.transaction(async manager => {
+      const subs: { id: string }[] = await manager.query(
+        `SELECT id FROM ${process.env.DB_SCHEMA || 'public'}.subcategoria_producto WHERE cliente_id = $1 AND categoria_id = $2 AND _estado = $3`,
+        [clienteId, c.id, Status.ACTIVE])
+      const subIds = subs.map(x => x.id)
+      await eliminarProductosDeSubcategorias(manager, clienteId, subIds, usuarioModificacion)
+      if (subIds.length) {
+        await manager.query(
+          `UPDATE ${process.env.DB_SCHEMA || 'public'}.subcategoria_producto
+              SET _estado = $3, _transaccion = $4, _usuario_modificacion = $5, _fecha_modificacion = now()
+            WHERE cliente_id = $1 AND id = ANY($2)`,
+          [clienteId, subIds, Status.ELIMINATE, Transacccion.ELIMINAR, usuarioModificacion])
+      }
+      Object.assign(c, { estado: Status.ELIMINATE, transaccion: Transacccion.ELIMINAR, usuarioModificacion })
+      await manager.save(c)
+    })
   }
 }

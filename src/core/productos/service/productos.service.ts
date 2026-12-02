@@ -26,6 +26,11 @@ export class ProductosService {
     const qb = this.repo
       .createQueryBuilder('p')
       .where('p.cliente_id = :clienteId AND p._estado = :estado', { clienteId, estado: Status.ACTIVE })
+      // Sin productos de subcategorías o categorías eliminadas (incluye los que quedaron de antes)
+      .andWhere(`EXISTS (
+        SELECT 1 FROM ${process.env.DB_SCHEMA || 'public'}.subcategoria_producto s
+          JOIN ${process.env.DB_SCHEMA || 'public'}.categoria_producto c ON c.id = s.categoria_id
+         WHERE s.id = p.subcategoria_id AND s._estado = :estado AND c._estado = :estado)`)
       .orderBy('p.nombre', 'ASC')
     if (soloActivos) qb.andWhere('p.activo = true')
     if (subcategoriaId) {

@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const categoria_producto_entity_1 = require("../entity/categoria-producto.entity");
 const constants_1 = require("../../../common/constants");
 const response_messages_1 = require("../../../common/constants/response-messages");
+const eliminar_catalogo_1 = require("../../../common/lib/eliminar-catalogo");
 let CategoriasProductoService = class CategoriasProductoService {
     constructor(repo) {
         this.repo = repo;
@@ -60,8 +61,18 @@ let CategoriasProductoService = class CategoriasProductoService {
     }
     async eliminar(clienteId, id, usuarioModificacion) {
         const c = await this.obtener(clienteId, id);
-        Object.assign(c, { estado: constants_1.Status.ELIMINATE, transaccion: constants_1.Transacccion.ELIMINAR, usuarioModificacion });
-        await this.repo.save(c);
+        await this.repo.manager.transaction(async (manager) => {
+            const subs = await manager.query(`SELECT id FROM ${process.env.DB_SCHEMA || 'public'}.subcategoria_producto WHERE cliente_id = $1 AND categoria_id = $2 AND _estado = $3`, [clienteId, c.id, constants_1.Status.ACTIVE]);
+            const subIds = subs.map(x => x.id);
+            await (0, eliminar_catalogo_1.eliminarProductosDeSubcategorias)(manager, clienteId, subIds, usuarioModificacion);
+            if (subIds.length) {
+                await manager.query(`UPDATE ${process.env.DB_SCHEMA || 'public'}.subcategoria_producto
+              SET _estado = $3, _transaccion = $4, _usuario_modificacion = $5, _fecha_modificacion = now()
+            WHERE cliente_id = $1 AND id = ANY($2)`, [clienteId, subIds, constants_1.Status.ELIMINATE, constants_1.Transacccion.ELIMINAR, usuarioModificacion]);
+            }
+            Object.assign(c, { estado: constants_1.Status.ELIMINATE, transaccion: constants_1.Transacccion.ELIMINAR, usuarioModificacion });
+            await manager.save(c);
+        });
     }
 };
 CategoriasProductoService = __decorate([

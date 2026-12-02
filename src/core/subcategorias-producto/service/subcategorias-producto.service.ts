@@ -4,6 +4,7 @@ import { Repository } from 'typeorm'
 import { SubcategoriaProducto } from '../entity/subcategoria-producto.entity'
 import { Status, Transacccion } from '../../../common/constants'
 import { Messages } from '../../../common/constants/response-messages'
+import { eliminarProductosDeSubcategorias } from '../../../common/lib/eliminar-catalogo'
 import { CreateSubcategoriaProductoDto, UpdateSubcategoriaProductoDto } from '../dto/subcategoria-producto.dto'
 
 @Injectable()
@@ -49,7 +50,11 @@ export class SubcategoriasProductoService {
 
   async eliminar(clienteId: string, id: string, usuarioModificacion: string): Promise<void> {
     const s = await this.obtener(clienteId, id)
-    Object.assign(s, { estado: Status.ELIMINATE, transaccion: Transacccion.ELIMINAR, usuarioModificacion })
-    await this.repo.save(s)
+    // Sus productos se eliminan con ella (no pueden quedar seleccionables sin subcategoría)
+    await this.repo.manager.transaction(async manager => {
+      await eliminarProductosDeSubcategorias(manager, clienteId, [s.id], usuarioModificacion)
+      Object.assign(s, { estado: Status.ELIMINATE, transaccion: Transacccion.ELIMINAR, usuarioModificacion })
+      await manager.save(s)
+    })
   }
 }
