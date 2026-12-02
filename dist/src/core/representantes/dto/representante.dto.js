@@ -33,6 +33,12 @@ __decorate([
 ], CreateRepresentanteDto.prototype, "telefono", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(30),
+    __metadata("design:type", String)
+], CreateRepresentanteDto.prototype, "ci", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.ValidateIf)(o => !!o.email),
     (0, class_validator_1.IsEmail)(),
     (0, class_validator_1.MaxLength)(150),
@@ -80,6 +86,12 @@ __decorate([
     (0, class_validator_1.MaxLength)(30),
     __metadata("design:type", String)
 ], UpdateRepresentanteDto.prototype, "telefono", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(30),
+    __metadata("design:type", String)
+], UpdateRepresentanteDto.prototype, "ci", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.ValidateIf)(o => !!o.email),

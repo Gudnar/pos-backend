@@ -189,7 +189,7 @@ let VentaExtrasService = class VentaExtrasService {
         if (venta.contactoClienteId) {
             ;
             [contacto] = await this.ds.query(`SELECT id, nombre, empresa, direccion FROM ${this.schema}.contacto_cliente WHERE id = $1 AND cliente_id = $2`, [venta.contactoClienteId, clienteId]);
-            [representante] = await this.ds.query(`SELECT nombre, cargo, telefono FROM ${this.schema}.representante
+            [representante] = await this.ds.query(`SELECT nombre, cargo, telefono, ci FROM ${this.schema}.representante
          WHERE cliente_id = $1 AND tipo = 'CLIENTE' AND entidad_id = $2 AND activo = true AND _estado = $3
          ORDER BY fecha_inicio DESC NULLS LAST LIMIT 1`, [clienteId, venta.contactoClienteId, constants_1.Status.ACTIVE]);
         }

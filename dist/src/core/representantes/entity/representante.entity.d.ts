@@ -7,6 +7,7 @@ export declare class Representante extends AuditoriaEntity {
     nombre: string;
     cargo?: string;
     telefono?: string;
+    ci?: string | null;
     email?: string;
     activo: boolean;
     fechaInicio?: string;

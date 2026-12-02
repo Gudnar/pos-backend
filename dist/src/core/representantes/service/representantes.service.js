@@ -63,6 +63,7 @@ let RepresentantesService = class RepresentantesService {
             nombre: dto.nombre,
             cargo: dto.cargo,
             telefono: dto.telefono,
+            ci: dto.ci || null,
             email: dto.email,
             fechaInicio: dto.fechaInicio,
             notas: dto.notas,

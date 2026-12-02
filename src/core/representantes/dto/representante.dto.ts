@@ -10,6 +10,9 @@ export class CreateRepresentanteDto {
   @IsOptional() @IsString() @MaxLength(30)
   telefono?: string
 
+  @IsOptional() @IsString() @MaxLength(30)
+  ci?: string
+
   @IsOptional() @ValidateIf(o => !!o.email) @IsEmail() @MaxLength(150)
   email?: string
 
@@ -35,6 +38,9 @@ export class UpdateRepresentanteDto {
 
   @IsOptional() @IsString() @MaxLength(30)
   telefono?: string
+
+  @IsOptional() @IsString() @MaxLength(30)
+  ci?: string
 
   @IsOptional() @ValidateIf(o => !!o.email) @IsEmail() @MaxLength(150)
   email?: string

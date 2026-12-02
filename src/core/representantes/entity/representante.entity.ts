@@ -25,6 +25,10 @@ export class Representante extends AuditoriaEntity {
   @Column({ name: 'telefono', length: 30, nullable: true })
   telefono?: string
 
+  // Cédula de identidad: sale en la firma del cliente y en la nota de compromiso
+  @Column({ name: 'ci', type: 'varchar', length: 30, nullable: true })
+  ci?: string | null
+
   @Column({ name: 'email', length: 150, nullable: true })
   email?: string
 

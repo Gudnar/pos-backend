@@ -48,6 +48,10 @@ __decorate([
     __metadata("design:type", String)
 ], Representante.prototype, "telefono", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'ci', type: 'varchar', length: 30, nullable: true }),
+    __metadata("design:type", Object)
+], Representante.prototype, "ci", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'email', length: 150, nullable: true }),
     __metadata("design:type", String)
 ], Representante.prototype, "email", void 0);
