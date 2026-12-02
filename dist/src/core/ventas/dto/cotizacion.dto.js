@@ -102,6 +102,12 @@ __decorate([
     __metadata("design:type", String)
 ], CrearCotizacionDto.prototype, "formaPago", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_transformer_1.Transform)(({ value }) => value || undefined),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CrearCotizacionDto.prototype, "fuenteId", void 0);
+__decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMinSize)(1),
     (0, class_validator_1.ValidateNested)({ each: true }),

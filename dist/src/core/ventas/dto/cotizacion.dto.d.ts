@@ -17,6 +17,7 @@ export declare class CrearCotizacionDto {
     formaEntrega?: string;
     tiempoEntrega?: string;
     formaPago?: string;
+    fuenteId?: string;
     detalles: DetalleCotizacionDto[];
 }
 export declare class AnularCotizacionDto {

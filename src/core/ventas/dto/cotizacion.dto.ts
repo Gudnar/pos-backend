@@ -51,6 +51,10 @@ export class CrearCotizacionDto {
   @IsOptional() @IsString()
   formaPago?: string
 
+  // Cuenta (fuente de fondos) que se imprime en la forma de pago; sin ella, los datos bancarios de Mi Cuenta
+  @IsOptional() @Transform(({ value }) => value || undefined) @IsUUID()
+  fuenteId?: string
+
   @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DetalleCotizacionDto)
   detalles: DetalleCotizacionDto[]
 }

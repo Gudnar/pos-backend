@@ -93,6 +93,10 @@ __decorate([
     __metadata("design:type", Object)
 ], Cotizacion.prototype, "formaPago", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'fuente_id', type: 'uuid', nullable: true }),
+    __metadata("design:type", Object)
+], Cotizacion.prototype, "fuenteId", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'observaciones', type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Cotizacion.prototype, "observaciones", void 0);

@@ -50,6 +50,11 @@ let CotizacionesService = class CotizacionesService {
                 d, i, subtotal: r2(Number(d.precioUnitario) * Number(d.cantidad) - Number(d.descuento || 0)),
             }));
             const total = r2(lineas.reduce((s, l) => s + l.subtotal, 0));
+            if (dto.fuenteId) {
+                const [f] = await manager.query(`SELECT id FROM ${this.schema}.fuente WHERE id = $1 AND cliente_id = $2 AND _estado = $3`, [dto.fuenteId, clienteId, constants_1.Status.ACTIVE]);
+                if (!f)
+                    throw new common_1.BadRequestException('La fuente de fondos elegida no existe');
+            }
             const def = await this.condicionesPorDefecto(clienteId);
             const texto = (v, d) => (v !== undefined ? v.trim() : d) || null;
             const cot = await manager.save(cotizacion_entity_1.Cotizacion, manager.create(cotizacion_entity_1.Cotizacion, {
@@ -60,6 +65,7 @@ let CotizacionesService = class CotizacionesService {
                 observaciones: dto.observaciones, total,
                 tipoVenta: texto(dto.tipoVenta, def.tipoVenta), formaEntrega: texto(dto.formaEntrega, def.formaEntrega),
                 tiempoEntrega: texto(dto.tiempoEntrega, def.tiempoEntrega), formaPago: texto(dto.formaPago, def.formaPago),
+                fuenteId: dto.fuenteId || null,
                 estado: constants_1.Status.ACTIVE, transaccion: constants_1.Transacccion.CREAR, usuarioCreacion: usuarioId,
             }));
             for (const { d, i, subtotal } of lineas) {
@@ -136,6 +142,7 @@ let CotizacionesService = class CotizacionesService {
                 contactoClienteId: cot.contacto_cliente_id, nombreCliente: cot.nombre_cliente, nitCi: cot.nit_ci,
                 telefonoCliente: cot.telefono_cliente, observaciones: cot.observaciones, total: Number(cot.total),
                 tipoVenta: cot.tipo_venta, formaEntrega: cot.forma_entrega, tiempoEntrega: cot.tiempo_entrega, formaPago: cot.forma_pago,
+                fuenteId: cot.fuente_id,
                 ventaId: cot.venta_id, nroVenta: cot.nro_venta, fechaConversion: cot.fecha_conversion,
             },
             detalles,
@@ -183,7 +190,14 @@ let CotizacionesService = class CotizacionesService {
             ;
             [contacto] = await this.ds.query(`SELECT id, nombre, empresa, direccion FROM ${this.schema}.contacto_cliente WHERE id = $1 AND cliente_id = $2`, [cotizacion.contactoClienteId, clienteId]);
         }
-        return { cotizacion, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null };
+        let cuentaPago = null;
+        if (cotizacion.fuenteId) {
+            ;
+            [cuentaPago] = await this.ds.query(`SELECT f.nombre, f.tipo, f.banco, f.numero_cuenta AS "numeroCuenta", f.titular, m.codigo AS moneda, m.nombre AS "monedaNombre"
+           FROM ${this.schema}.fuente f LEFT JOIN ${this.schema}.logistica_moneda m ON m.id = f.moneda_id
+          WHERE f.id = $1 AND f.cliente_id = $2`, [cotizacion.fuenteId, clienteId]);
+        }
+        return { cotizacion, lineas, empresa: empresa || null, vendedor: vendedor || null, contacto: contacto || null, cuentaPago: cuentaPago || null };
     }
     static async marcarConvertida(manager, clienteId, cotizacionId, ventaId) {
         const cot = await manager.findOne(cotizacion_entity_1.Cotizacion, {

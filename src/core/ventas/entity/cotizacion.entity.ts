@@ -64,6 +64,10 @@ export class Cotizacion extends AuditoriaEntity {
   @Column({ name: 'forma_pago', type: 'text', nullable: true })
   formaPago?: string | null
 
+  // Fuente de fondos (cuenta bancaria) cuyos datos se imprimen en la forma de pago
+  @Column({ name: 'fuente_id', type: 'uuid', nullable: true })
+  fuenteId?: string | null
+
   @Column({ name: 'observaciones', type: 'text', nullable: true })
   observaciones?: string
 

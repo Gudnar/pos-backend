@@ -322,7 +322,9 @@ let VentasService = class VentasService {
     }
     async fuentesCobro(clienteId) {
         const schema = process.env.DB_SCHEMA || 'public';
-        return this.dataSource.query(`SELECT id, nombre, tipo FROM ${schema}.fuente WHERE cliente_id = $1 AND activo = true AND _estado = $2 ORDER BY nombre`, [clienteId, constants_1.Status.ACTIVE]);
+        return this.dataSource.query(`SELECT f.id, f.nombre, f.tipo, f.banco, f.numero_cuenta AS "numeroCuenta", f.titular, m.codigo AS moneda
+         FROM ${schema}.fuente f LEFT JOIN ${schema}.logistica_moneda m ON m.id = f.moneda_id
+        WHERE f.cliente_id = $1 AND f.activo = true AND f._estado = $2 ORDER BY f.nombre`, [clienteId, constants_1.Status.ACTIVE]);
     }
     async validarFuentesCobro(clienteId, pagos) {
         const conDinero = pagos.filter(p => p.metodoPago !== 'ADELANTO');
