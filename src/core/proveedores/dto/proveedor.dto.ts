@@ -16,6 +16,9 @@ export class CreateProveedorDto {
   @IsOptional() @IsString() @MaxLength(300)
   direccion?: string
 
+  @IsOptional() @IsString() @MaxLength(100)
+  pais?: string
+
   @IsOptional() @IsString()
   notas?: string
 
@@ -41,6 +44,9 @@ export class UpdateProveedorDto {
 
   @IsOptional() @IsString() @MaxLength(300)
   direccion?: string
+
+  @IsOptional() @IsString() @MaxLength(100)
+  pais?: string
 
   @IsOptional() @IsString()
   notas?: string

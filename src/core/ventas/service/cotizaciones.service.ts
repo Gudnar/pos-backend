@@ -105,13 +105,28 @@ export class CotizacionesService {
     const detalles = await this.ds.query(
       `SELECT d.id, d.producto_id AS "productoId", d.lote_id AS "loteId", d.nombre_producto AS "nombreProducto",
               d.cantidad::float AS cantidad, d.precio_unitario::float AS "precioUnitario", d.subtotal::float AS subtotal,
-              d.procedencia, d.fabrica,
+              COALESCE(NULLIF(d.procedencia, ''), NULLIF(pv.pais, ''), NULLIF(lt.pais_origen, '')) AS procedencia,
+              COALESCE(NULLIF(d.fabrica, ''), NULLIF(pv.empresa, ''), pv.nombre) AS fabrica,
               p.unidad_medida AS "unidadMedida", p.porcentaje_factura::float AS "porcentajeFactura",
               s.nombre AS subcategoria, ca.nombre AS categoria
        FROM ${this.schema}.cotizacion_detalle d
        LEFT JOIN ${this.schema}.producto p ON p.id = d.producto_id
        LEFT JOIN ${this.schema}.subcategoria_producto s ON s.id = p.subcategoria_id
        LEFT JOIN ${this.schema}.categoria_producto ca ON ca.id = s.categoria_id
+       -- Lote cotizado; si no se eligió, el último lote del producto con proveedor u origen conocido
+       LEFT JOIN LATERAL (
+         SELECT l.id, l.proveedor_id, l.pais_origen FROM ${this.schema}.lote l
+          WHERE l.cliente_id = d.cliente_id AND l._estado = $2
+            AND (l.id = d.lote_id OR (d.lote_id IS NULL AND l.producto_id = d.producto_id))
+          ORDER BY (l.proveedor_id IS NOT NULL OR l.pais_origen IS NOT NULL) DESC, l.fecha_ingreso DESC, l._fecha_creacion DESC
+          LIMIT 1
+       ) lt ON true
+       -- Proveedor del lote: el del propio lote (logística) o el de la compra con que ingresó
+       LEFT JOIN LATERAL (
+         SELECT c.proveedor_id FROM ${this.schema}.compra_detalle cd JOIN ${this.schema}.compra c ON c.id = cd.compra_id
+          WHERE cd.lote_id = lt.id ORDER BY cd._fecha_creacion DESC LIMIT 1
+       ) cp ON true
+       LEFT JOIN ${this.schema}.proveedor pv ON pv.id = COALESCE(lt.proveedor_id, cp.proveedor_id)
        WHERE d.cotizacion_id = $1 AND d._estado = $2
        ORDER BY d.orden ASC`, [id, Status.ACTIVE])
     return {

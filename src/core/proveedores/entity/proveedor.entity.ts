@@ -24,6 +24,10 @@ export class Proveedor extends AuditoriaEntity {
   @Column({ name: 'direccion', length: 300, nullable: true })
   direccion?: string
 
+  // País o procedencia de lo que vende (ej. Perú): sale en las cotizaciones de sus productos
+  @Column({ name: 'pais', type: 'varchar', length: 100, nullable: true })
+  pais?: string | null
+
   @Column({ name: 'notas', type: 'text', nullable: true })
   notas?: string
 

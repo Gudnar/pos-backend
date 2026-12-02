@@ -48,6 +48,10 @@ __decorate([
     __metadata("design:type", String)
 ], Proveedor.prototype, "direccion", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'pais', type: 'varchar', length: 100, nullable: true }),
+    __metadata("design:type", Object)
+], Proveedor.prototype, "pais", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'notas', type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Proveedor.prototype, "notas", void 0);

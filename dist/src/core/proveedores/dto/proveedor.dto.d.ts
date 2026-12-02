@@ -4,6 +4,7 @@ export declare class CreateProveedorDto {
     nit?: string;
     categoria?: string;
     direccion?: string;
+    pais?: string;
     notas?: string;
     color?: string;
     estado?: string;
@@ -14,6 +15,7 @@ export declare class UpdateProveedorDto {
     nit?: string;
     categoria?: string;
     direccion?: string;
+    pais?: string;
     notas?: string;
     color?: string;
     estado?: string;

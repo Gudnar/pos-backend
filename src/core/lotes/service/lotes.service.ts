@@ -284,6 +284,8 @@ export class LotesService {
              l.cantidad_actual AS "stock", l.fecha_vencimiento AS "fechaVencimiento",
              l.precio_venta_sf AS "precioVentaSF", l.precio_venta_cf AS "precioVentaCF",
              COALESCE(pr.nombre, prc.nombre) AS "proveedor",
+             COALESCE(NULLIF(pr.pais, ''), NULLIF(prc.pais, ''), NULLIF(l.pais_origen, '')) AS "procedencia",
+             COALESCE(NULLIF(pr.empresa, ''), pr.nombre, NULLIF(prc.empresa, ''), prc.nombre) AS "fabrica",
              COALESCE(
                (CASE WHEN COALESCE(c.moneda, 'BS') <> 'BS' AND COALESCE(c.tipo_cambio, 0) > 0
                      THEN cd.precio_unitario * c.tipo_cambio ELSE cd.precio_unitario END),

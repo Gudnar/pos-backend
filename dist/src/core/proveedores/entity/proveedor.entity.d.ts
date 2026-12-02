@@ -7,6 +7,7 @@ export declare class Proveedor extends AuditoriaEntity {
     nit?: string;
     categoria?: string;
     direccion?: string;
+    pais?: string | null;
     notas?: string;
     color?: string;
     activo: boolean;
