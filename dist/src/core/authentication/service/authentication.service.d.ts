@@ -23,6 +23,7 @@ export declare class AuthenticationService extends BaseService {
             nombres?: string | undefined;
             apellidos?: string | undefined;
             telefono?: string | undefined;
+            ci?: string | null | undefined;
             rol?: string | undefined;
             intentos?: number | undefined;
             fechaBloqueo?: Date | null | undefined;

@@ -207,7 +207,7 @@ export class VentaExtrasService {
     const [empresa] = await this.ds.query(
       `SELECT nombre, logo_url AS "logoUrl", telefono, correo_contacto AS correo, metadatos FROM ${this.schema}.cliente WHERE id = $1`, [clienteId])
     const [vendedor] = await this.ds.query(
-      `SELECT nombres, apellidos, telefono FROM ${this.schema}.usuario WHERE id = $1`, [venta.usuarioId])
+      `SELECT nombres, apellidos, telefono, ci FROM ${this.schema}.usuario WHERE id = $1`, [venta.usuarioId])
 
     let contacto: any = null
     let representante: any = null

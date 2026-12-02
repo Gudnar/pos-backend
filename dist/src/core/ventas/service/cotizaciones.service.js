@@ -144,7 +144,7 @@ let CotizacionesService = class CotizacionesService {
             precioUnitario: d.precioUnitario, cantidad: d.cantidad, subtotal: d.subtotal,
         }));
         const [empresa] = await this.ds.query(`SELECT nombre, logo_url AS "logoUrl", telefono, correo_contacto AS correo, metadatos FROM ${this.schema}.cliente WHERE id = $1`, [clienteId]);
-        const [vendedor] = await this.ds.query(`SELECT nombres, apellidos, telefono FROM ${this.schema}.usuario WHERE id = $1`, [cotizacion.usuarioId]);
+        const [vendedor] = await this.ds.query(`SELECT nombres, apellidos, telefono, ci FROM ${this.schema}.usuario WHERE id = $1`, [cotizacion.usuarioId]);
         let contacto = null;
         if (cotizacion.contactoClienteId) {
             ;

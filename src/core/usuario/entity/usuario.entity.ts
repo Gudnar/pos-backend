@@ -33,6 +33,10 @@ export class Usuario extends AuditoriaEntity {
   @Column({ name: 'telefono', length: 30, nullable: true })
   telefono?: string
 
+  // Cédula de identidad: sale en las firmas de los documentos impresos
+  @Column({ name: 'ci', type: 'varchar', length: 30, nullable: true })
+  ci?: string | null
+
   @Column({ name: 'rol', length: 50, default: 'USER' })
   rol: string
 

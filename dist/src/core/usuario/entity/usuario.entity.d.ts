@@ -8,6 +8,7 @@ export declare class Usuario extends AuditoriaEntity {
     nombres: string;
     apellidos?: string;
     telefono?: string;
+    ci?: string | null;
     rol: string;
     intentos: number;
     fechaBloqueo?: Date | null;

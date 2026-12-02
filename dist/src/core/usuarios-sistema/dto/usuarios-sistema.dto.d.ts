@@ -7,6 +7,7 @@ export declare class CreateUsuarioSistemaDto {
     rol: string;
     sucursales?: string[];
     telefono?: string;
+    ci?: string | null;
     estado?: string;
 }
 export declare class UpdateUsuarioSistemaDto {
@@ -17,5 +18,6 @@ export declare class UpdateUsuarioSistemaDto {
     sucursales?: string[];
     estado?: string;
     telefono?: string;
+    ci?: string | null;
     nuevaContrasena?: string;
 }

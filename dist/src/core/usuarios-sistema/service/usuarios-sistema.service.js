@@ -77,6 +77,7 @@ let UsuariosSistemaService = class UsuariosSistemaService {
             apellidos: usuarioData.apellidos,
             correoElectronico: usuarioData.correoElectronico,
             telefono: usuarioData.telefono,
+            ci: usuarioData.ci || null,
             rol: usuarioData.rol,
             clienteId,
             estado,

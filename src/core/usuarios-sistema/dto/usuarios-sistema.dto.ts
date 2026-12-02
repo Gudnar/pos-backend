@@ -1,4 +1,5 @@
 import { IsString, IsOptional, MaxLength, IsArray, IsUUID, IsIn } from 'class-validator'
+import { Transform } from 'class-transformer'
 
 const ROLES_PERMITIDOS = ['ADMIN_CLIENTE', 'ENCARGADO', 'CAJERO', 'VENDEDOR', 'COLABORADOR']
 
@@ -27,6 +28,10 @@ export class CreateUsuarioSistemaDto {
   @IsOptional() @IsString() @MaxLength(30)
   telefono?: string
 
+  @IsOptional() @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value))
+  @IsString() @MaxLength(30)
+  ci?: string | null
+
   @IsOptional() @IsString()
   estado?: string
 }
@@ -52,6 +57,10 @@ export class UpdateUsuarioSistemaDto {
 
   @IsOptional() @IsString() @MaxLength(30)
   telefono?: string
+
+  @IsOptional() @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? null : value))
+  @IsString() @MaxLength(30)
+  ci?: string | null
 
   @IsOptional() @IsString()
   nuevaContrasena?: string
