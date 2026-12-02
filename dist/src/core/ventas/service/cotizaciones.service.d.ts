@@ -19,6 +19,12 @@ export declare class CotizacionesService {
     private estadoSql;
     obtener(clienteId: string, id: string): Promise<any>;
     anular(clienteId: string, id: string, dto: AnularCotizacionDto, usuarioId: string): Promise<Cotizacion>;
+    condicionesPorDefecto(clienteId: string): Promise<{
+        tipoVenta: string;
+        formaEntrega: string;
+        tiempoEntrega: string;
+        formaPago: string;
+    }>;
     datosImpresion(clienteId: string, id: string): Promise<any>;
     static marcarConvertida(manager: EntityManager, clienteId: string, cotizacionId: string, ventaId: string): Promise<void>;
     static liberarPorVenta(manager: EntityManager, clienteId: string, ventaId: string): Promise<void>;

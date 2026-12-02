@@ -1,6 +1,14 @@
 import { Type, Transform } from 'class-transformer'
-import { ArrayMinSize, IsArray, IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateNested } from 'class-validator'
+import { ArrayMinSize, IsArray, IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from 'class-validator'
 import { DetalleVentaDto } from './venta.dto'
+
+export class DetalleCotizacionDto extends DetalleVentaDto {
+  @IsOptional() @IsString() @MaxLength(150)
+  procedencia?: string
+
+  @IsOptional() @IsString() @MaxLength(150)
+  fabrica?: string
+}
 
 export class CrearCotizacionDto {
   @IsUUID() @IsNotEmpty()
@@ -30,8 +38,21 @@ export class CrearCotizacionDto {
   @IsOptional() @IsString()
   observaciones?: string
 
-  @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DetalleVentaDto)
-  detalles: DetalleVentaDto[]
+  // Condiciones comerciales; si no se envían se toman las de Mi Cuenta
+  @IsOptional() @IsString() @MaxLength(150)
+  tipoVenta?: string
+
+  @IsOptional() @IsString() @MaxLength(300)
+  formaEntrega?: string
+
+  @IsOptional() @IsString() @MaxLength(300)
+  tiempoEntrega?: string
+
+  @IsOptional() @IsString()
+  formaPago?: string
+
+  @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => DetalleCotizacionDto)
+  detalles: DetalleCotizacionDto[]
 }
 
 export class AnularCotizacionDto {

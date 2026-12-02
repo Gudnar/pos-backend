@@ -4,6 +4,11 @@ export declare class DatosDocumentoDto {
     bancoTitular?: string;
     bancoNombre?: string;
     bancoCuenta?: string;
+    cotTipoVenta?: string;
+    cotFormaEntrega?: string;
+    cotTiempoEntrega?: string;
+    cotFormaPago?: string;
+    cotFirmaEmpresas?: string;
 }
 export declare class UpdateMiCuentaDto {
     nombre?: string;

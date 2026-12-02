@@ -77,6 +77,22 @@ __decorate([
     __metadata("design:type", String)
 ], Cotizacion.prototype, "telefonoCliente", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'tipo_venta', type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], Cotizacion.prototype, "tipoVenta", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'forma_entrega', type: 'varchar', length: 300, nullable: true }),
+    __metadata("design:type", Object)
+], Cotizacion.prototype, "formaEntrega", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'tiempo_entrega', type: 'varchar', length: 300, nullable: true }),
+    __metadata("design:type", Object)
+], Cotizacion.prototype, "tiempoEntrega", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'forma_pago', type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Cotizacion.prototype, "formaPago", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'observaciones', type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Cotizacion.prototype, "observaciones", void 0);

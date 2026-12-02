@@ -13,6 +13,16 @@ export declare class CotizacionesController {
         mensaje: string;
         datos: import("../entity/cotizacion.entity").Cotizacion;
     }>;
+    condiciones(req: any): Promise<{
+        finalizado: boolean;
+        mensaje: string;
+        datos: {
+            tipoVenta: string;
+            formaEntrega: string;
+            tiempoEntrega: string;
+            formaPago: string;
+        };
+    }>;
     obtener(req: any, id: string): Promise<{
         finalizado: boolean;
         mensaje: string;

@@ -9,10 +9,25 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AnularCotizacionDto = exports.CrearCotizacionDto = void 0;
+exports.AnularCotizacionDto = exports.CrearCotizacionDto = exports.DetalleCotizacionDto = void 0;
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
 const venta_dto_1 = require("./venta.dto");
+class DetalleCotizacionDto extends venta_dto_1.DetalleVentaDto {
+}
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DetalleCotizacionDto.prototype, "procedencia", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], DetalleCotizacionDto.prototype, "fabrica", void 0);
+exports.DetalleCotizacionDto = DetalleCotizacionDto;
 class CrearCotizacionDto {
 }
 __decorate([
@@ -64,10 +79,33 @@ __decorate([
     __metadata("design:type", String)
 ], CrearCotizacionDto.prototype, "observaciones", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], CrearCotizacionDto.prototype, "tipoVenta", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(300),
+    __metadata("design:type", String)
+], CrearCotizacionDto.prototype, "formaEntrega", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(300),
+    __metadata("design:type", String)
+], CrearCotizacionDto.prototype, "tiempoEntrega", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CrearCotizacionDto.prototype, "formaPago", void 0);
+__decorate([
     (0, class_validator_1.IsArray)(),
     (0, class_validator_1.ArrayMinSize)(1),
     (0, class_validator_1.ValidateNested)({ each: true }),
-    (0, class_transformer_1.Type)(() => venta_dto_1.DetalleVentaDto),
+    (0, class_transformer_1.Type)(() => DetalleCotizacionDto),
     __metadata("design:type", Array)
 ], CrearCotizacionDto.prototype, "detalles", void 0);
 exports.CrearCotizacionDto = CrearCotizacionDto;

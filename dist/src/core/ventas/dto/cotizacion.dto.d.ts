@@ -1,4 +1,8 @@
 import { DetalleVentaDto } from './venta.dto';
+export declare class DetalleCotizacionDto extends DetalleVentaDto {
+    procedencia?: string;
+    fabrica?: string;
+}
 export declare class CrearCotizacionDto {
     sucursalId: string;
     fecha?: string;
@@ -9,7 +13,11 @@ export declare class CrearCotizacionDto {
     nitCi?: string;
     telefonoCliente?: string;
     observaciones?: string;
-    detalles: DetalleVentaDto[];
+    tipoVenta?: string;
+    formaEntrega?: string;
+    tiempoEntrega?: string;
+    formaPago?: string;
+    detalles: DetalleCotizacionDto[];
 }
 export declare class AnularCotizacionDto {
     motivo?: string;

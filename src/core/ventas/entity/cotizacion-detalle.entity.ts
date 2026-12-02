@@ -32,6 +32,13 @@ export class CotizacionDetalle extends AuditoriaEntity {
   @Column({ name: 'subtotal', type: 'decimal', precision: 14, scale: 2 })
   subtotal: number
 
+  // Origen del producto cotizado (ej. Perú) y fábrica o marca (ej. RENASA)
+  @Column({ name: 'procedencia', type: 'varchar', length: 150, nullable: true })
+  procedencia?: string | null
+
+  @Column({ name: 'fabrica', type: 'varchar', length: 150, nullable: true })
+  fabrica?: string | null
+
   @Column({ name: 'orden', type: 'int', default: 0 })
   orden: number
 

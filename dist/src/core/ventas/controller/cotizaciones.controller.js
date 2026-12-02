@@ -31,6 +31,10 @@ let CotizacionesController = class CotizacionesController {
         const datos = await this.svc.crear(req.user.clienteId, dto, req.user.id);
         return { finalizado: true, mensaje: 'Cotización registrada', datos };
     }
+    async condiciones(req) {
+        const datos = await this.svc.condicionesPorDefecto(req.user.clienteId);
+        return { finalizado: true, mensaje: 'OK', datos };
+    }
     async obtener(req, id) {
         const datos = await this.svc.obtener(req.user.clienteId, id);
         return { finalizado: true, mensaje: 'OK', datos };
@@ -65,6 +69,13 @@ __decorate([
     __metadata("design:paramtypes", [Object, cotizacion_dto_1.CrearCotizacionDto]),
     __metadata("design:returntype", Promise)
 ], CotizacionesController.prototype, "crear", null);
+__decorate([
+    (0, common_1.Get)('condiciones'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], CotizacionesController.prototype, "condiciones", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Req)()),

@@ -10,6 +10,12 @@ export class DatosDocumentoDto {
   @IsOptional() @IsString() @MaxLength(150) bancoTitular?: string
   @IsOptional() @IsString() @MaxLength(100) bancoNombre?: string
   @IsOptional() @IsString() @MaxLength(150) bancoCuenta?: string
+  // Cotizaciones: condiciones por defecto y firma («Muy Atte.»)
+  @IsOptional() @IsString() @MaxLength(150) cotTipoVenta?: string
+  @IsOptional() @IsString() @MaxLength(300) cotFormaEntrega?: string
+  @IsOptional() @IsString() @MaxLength(300) cotTiempoEntrega?: string
+  @IsOptional() @IsString() @MaxLength(500) cotFormaPago?: string
+  @IsOptional() @IsString() @MaxLength(500) cotFirmaEmpresas?: string
 }
 
 export class UpdateMiCuentaDto {

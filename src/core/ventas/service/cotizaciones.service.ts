@@ -46,12 +46,16 @@ export class CotizacionesService {
       }))
       const total = r2(lineas.reduce((s, l) => s + l.subtotal, 0))
 
+      const def = await this.condicionesPorDefecto(clienteId)
+      const texto = (v: string | undefined, d: string) => (v !== undefined ? v.trim() : d) || null
       const cot = await manager.save(Cotizacion, manager.create(Cotizacion, {
         clienteId, sucursalId: dto.sucursalId, usuarioId, nroCotizacion, fecha,
         validoHasta: dto.validoHasta || undefined, estadoCotizacion: EstadoCotizacion.VIGENTE,
         tipoPrecio: dto.tipoPrecio, contactoClienteId: dto.contactoClienteId,
         nombreCliente: dto.nombreCliente, nitCi: dto.nitCi, telefonoCliente: dto.telefonoCliente,
         observaciones: dto.observaciones, total,
+        tipoVenta: texto(dto.tipoVenta, def.tipoVenta), formaEntrega: texto(dto.formaEntrega, def.formaEntrega),
+        tiempoEntrega: texto(dto.tiempoEntrega, def.tiempoEntrega), formaPago: texto(dto.formaPago, def.formaPago),
         estado: Status.ACTIVE, transaccion: Transacccion.CREAR, usuarioCreacion: usuarioId,
       }))
       for (const { d, i, subtotal } of lineas) {
@@ -59,6 +63,7 @@ export class CotizacionesService {
           clienteId, cotizacionId: cot.id, productoId: d.productoId, loteId: d.loteId,
           nombreProducto: prodMap.get(d.productoId)!.nombre,
           cantidad: Number(d.cantidad), precioUnitario: Number(d.precioUnitario), subtotal, orden: i,
+          procedencia: (d.procedencia || '').trim() || null, fabrica: (d.fabrica || '').trim() || null,
           estado: Status.ACTIVE, transaccion: Transacccion.CREAR, usuarioCreacion: usuarioId,
         }))
       }
@@ -100,6 +105,7 @@ export class CotizacionesService {
     const detalles = await this.ds.query(
       `SELECT d.id, d.producto_id AS "productoId", d.lote_id AS "loteId", d.nombre_producto AS "nombreProducto",
               d.cantidad::float AS cantidad, d.precio_unitario::float AS "precioUnitario", d.subtotal::float AS subtotal,
+              d.procedencia, d.fabrica,
               p.unidad_medida AS "unidadMedida", p.porcentaje_factura::float AS "porcentajeFactura",
               s.nombre AS subcategoria, ca.nombre AS categoria
        FROM ${this.schema}.cotizacion_detalle d
@@ -114,6 +120,7 @@ export class CotizacionesService {
         estadoCotizacion: cot.estado_calculado, sucursalId: cot.sucursal_id, usuarioId: cot.usuario_id, tipoPrecio: cot.tipo_precio,
         contactoClienteId: cot.contacto_cliente_id, nombreCliente: cot.nombre_cliente, nitCi: cot.nit_ci,
         telefonoCliente: cot.telefono_cliente, observaciones: cot.observaciones, total: Number(cot.total),
+        tipoVenta: cot.tipo_venta, formaEntrega: cot.forma_entrega, tiempoEntrega: cot.tiempo_entrega, formaPago: cot.forma_pago,
         ventaId: cot.venta_id, nroVenta: cot.nro_venta, fechaConversion: cot.fecha_conversion,
       },
       detalles,
@@ -136,6 +143,18 @@ export class CotizacionesService {
     return this.repo.save(cot)
   }
 
+  /** Condiciones comerciales por defecto de la empresa (Mi Cuenta → Cotizaciones) */
+  async condicionesPorDefecto(clienteId: string): Promise<{ tipoVenta: string; formaEntrega: string; tiempoEntrega: string; formaPago: string }> {
+    const [c] = await this.ds.query(`SELECT metadatos FROM ${this.schema}.cliente WHERE id = $1`, [clienteId])
+    const m = (c && c.metadatos) || {}
+    return {
+      tipoVenta: m.cotTipoVenta || 'Al contado',
+      formaEntrega: m.cotFormaEntrega || 'Puesto en almacén del cliente',
+      tiempoEntrega: m.cotTiempoEntrega || 'Inmediato, luego de confirmar su orden de compra',
+      formaPago: m.cotFormaPago || 'Transferencia bancaria a la siguiente cuenta:',
+    }
+  }
+
   /** Datos para imprimir, con la misma forma que la impresión de ventas (lineas, empresa, vendedor, contacto). */
   async datosImpresion(clienteId: string, id: string): Promise<any> {
     const { cotizacion, detalles } = await this.obtener(clienteId, id)
@@ -144,11 +163,12 @@ export class CotizacionesService {
       descripcion: [d.subcategoria, d.nombreProducto].filter(Boolean).join(' '),
       categoria: d.categoria, unidadMedida: d.unidadMedida, porcentajeFactura: Number(d.porcentajeFactura || 0),
       precioUnitario: d.precioUnitario, cantidad: d.cantidad, subtotal: d.subtotal,
+      procedencia: d.procedencia, fabrica: d.fabrica,
     }))
     const [empresa] = await this.ds.query(
       `SELECT nombre, logo_url AS "logoUrl", telefono, correo_contacto AS correo, metadatos FROM ${this.schema}.cliente WHERE id = $1`, [clienteId])
     const [vendedor] = await this.ds.query(
-      `SELECT nombres, apellidos, telefono, ci FROM ${this.schema}.usuario WHERE id = $1`, [cotizacion.usuarioId])
+      `SELECT nombres, apellidos, telefono, ci, correo_electronico AS correo FROM ${this.schema}.usuario WHERE id = $1`, [cotizacion.usuarioId])
     let contacto: any = null
     if (cotizacion.contactoClienteId) {
       ;[contacto] = await this.ds.query(

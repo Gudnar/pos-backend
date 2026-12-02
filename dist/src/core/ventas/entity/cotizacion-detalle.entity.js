@@ -56,6 +56,14 @@ __decorate([
     __metadata("design:type", Number)
 ], CotizacionDetalle.prototype, "subtotal", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ name: 'procedencia', type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], CotizacionDetalle.prototype, "procedencia", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ name: 'fabrica', type: 'varchar', length: 150, nullable: true }),
+    __metadata("design:type", Object)
+], CotizacionDetalle.prototype, "fabrica", void 0);
+__decorate([
     (0, typeorm_1.Column)({ name: 'orden', type: 'int', default: 0 }),
     __metadata("design:type", Number)
 ], CotizacionDetalle.prototype, "orden", void 0);

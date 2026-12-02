@@ -9,6 +9,8 @@ export declare class CotizacionDetalle extends AuditoriaEntity {
     cantidad: number;
     precioUnitario: number;
     subtotal: number;
+    procedencia?: string | null;
+    fabrica?: string | null;
     orden: number;
     constructor(data?: Partial<CotizacionDetalle>);
 }

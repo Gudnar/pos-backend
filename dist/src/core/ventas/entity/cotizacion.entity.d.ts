@@ -18,6 +18,10 @@ export declare class Cotizacion extends AuditoriaEntity {
     nombreCliente?: string;
     nitCi?: string;
     telefonoCliente?: string;
+    tipoVenta?: string | null;
+    formaEntrega?: string | null;
+    tiempoEntrega?: string | null;
+    formaPago?: string | null;
     observaciones?: string;
     total: number;
     ventaId?: string | null;

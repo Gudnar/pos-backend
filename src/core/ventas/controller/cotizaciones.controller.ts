@@ -31,6 +31,13 @@ export class CotizacionesController {
     return { finalizado: true, mensaje: 'Cotización registrada', datos }
   }
 
+  // Antes de ':id': condiciones comerciales por defecto para el POS
+  @Get('condiciones')
+  async condiciones(@Req() req: any) {
+    const datos = await this.svc.condicionesPorDefecto(req.user.clienteId)
+    return { finalizado: true, mensaje: 'OK', datos }
+  }
+
   @Get(':id')
   async obtener(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
     const datos = await this.svc.obtener(req.user.clienteId, id)

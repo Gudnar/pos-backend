@@ -51,6 +51,19 @@ export class Cotizacion extends AuditoriaEntity {
   @Column({ name: 'telefono_cliente', length: 60, nullable: true })
   telefonoCliente?: string
 
+  // ── Condiciones comerciales impresas debajo del detalle ──────────────────────
+  @Column({ name: 'tipo_venta', type: 'varchar', length: 150, nullable: true })
+  tipoVenta?: string | null
+
+  @Column({ name: 'forma_entrega', type: 'varchar', length: 300, nullable: true })
+  formaEntrega?: string | null
+
+  @Column({ name: 'tiempo_entrega', type: 'varchar', length: 300, nullable: true })
+  tiempoEntrega?: string | null
+
+  @Column({ name: 'forma_pago', type: 'text', nullable: true })
+  formaPago?: string | null
+
   @Column({ name: 'observaciones', type: 'text', nullable: true })
   observaciones?: string
 
